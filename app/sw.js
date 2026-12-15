@@ -1,6 +1,6 @@
 /* LIMCO app shell. Keeps the empty shell (its page, fonts and icons) on the phone, so the app opens at once and also opens
    without a connection. Answers of LIMCO's script never pass through here: they always go straight to the network. */
-const CACHE = 'lxapp-712afff23fdc';
+const CACHE = 'lxapp-5c502aab35cd';
 const ASSETS = ["./", "manifest.webmanifest", "apple-touch-icon.png", "fonts/noto-sans-georgian-georgian-400-normal.woff2", "fonts/noto-sans-georgian-georgian-600-normal.woff2", "fonts/noto-sans-georgian-georgian-700-normal.woff2", "fonts/noto-serif-georgian-georgian-500-normal.woff2", "fonts/noto-serif-georgian-georgian-700-normal.woff2", "fonts/outfit-latin-400-normal.woff2", "fonts/outfit-latin-600-normal.woff2", "fonts/playfair-display-latin-500-normal.woff2", "fonts/playfair-display-latin-700-normal.woff2", "icon-192.png", "icon-512.png", "maskable-192.png", "maskable-512.png"];
 const PAGE = new URL('./', self.location).href;
 

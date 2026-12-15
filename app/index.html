@@ -31,7 +31,7 @@
 <div id="lx-shell"></div>
 <noscript><p style="font:16px/1.5 system-ui,sans-serif;padding:32px;color:#16161A">LIMCO: ამ გვერდს JavaScript სჭირდება.</p></noscript>
 <script>
-/* LIMCO app shell 1.
+/* LIMCO app shell 2.
    This page is an empty shell. It holds no ride, no client and no key. The owner's phone gets a private link once; with it the shell
    asks LIMCO's own script for the app page and for every answer, and keeps the link on that phone only. */
 (function () {
@@ -221,26 +221,34 @@
   });
 
   /* ---------- putting the app on the home screen ---------- */
-  var ask = null, justInstalled = false;
+  var ask = null, justInstalled = false, installing = false, installT = 0;
   var standalone = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
   function bar() {
     var show = false, text = '', go = false;
     if (!standalone && applied) {
       if (justInstalled) { show = true; text = 'აპი დაყენდა. გახსენი მთავარი ეკრანიდან: ხატულა LIMCO.'; }
+      else if (installing) { show = true; text = 'აპი ყენდება. დაელოდე დაახლოებით ერთი წუთი: ხატულა LIMCO გაჩნდება მთავარ ეკრანზე ან აპების სიაში.'; }
       else if (get(S.hint) === '1') show = false;
       else if (ask) { show = true; go = true; text = 'დააყენე აპი, რომ სრულ ეკრანზე გაიხსნას.'; }
-      else if (/Android/i.test(navigator.userAgent)) { show = true; text = 'სრულ ეკრანზე გასახსნელად: Chrome-ის მენიუ (სამი წერტილი), შემდეგ „Install app“ ან „Install and create shortcut“ და „Install“.'; }
+      else if (/Android/i.test(navigator.userAgent)) { show = true; text = 'სრულ ეკრანზე გასახსნელად: Chrome-ის მენიუ (სამი წერტილი), შემდეგ „Install and create shortcut“ და „Install“. თუ ეს ხაზი ნაცრისფერია, აპი უკვე ყენდება: დაელოდე.'; }
     }
     $('bar').hidden = !show; $('barT').textContent = text; $('barGo').hidden = !go;
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; bar(); });
-  window.addEventListener('appinstalled', function () { ask = null; justInstalled = true; bar(); });
+  window.addEventListener('appinstalled', function () { ask = null; installing = false; justInstalled = true; bar(); });
   $('barGo').onclick = function () {
     if (!ask) return;
     var e = ask; ask = null;
-    try { e.prompt(); if (e.userChoice) e.userChoice.then(function () { bar(); }, function () { bar(); }); } catch (x) { bar(); }
+    try {
+      e.prompt();
+      if (e.userChoice) e.userChoice.then(function (c) {
+        /* agreed in Chrome's own window: Chrome now builds and installs the app, which takes up to a minute, and its menu line stays grey meanwhile */
+        if (c && c.outcome === 'accepted' && !justInstalled) { installing = true; clearTimeout(installT); installT = setTimeout(function () { installing = false; bar(); }, 180000); }
+        bar();
+      }, function () { bar(); });
+    } catch (x) { bar(); }
   };
-  $('barX').onclick = function () { set(S.hint, '1'); bar(); };
+  $('barX').onclick = function () { justInstalled = false; installing = false; clearTimeout(installT); set(S.hint, '1'); bar(); };
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* the app works without it */ }); });
 
