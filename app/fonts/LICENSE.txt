@@ -1,0 +1,10 @@
+Fonts in this folder, each under the SIL Open Font License 1.1 (https://openfontlicense.org), packaged by Fontsource (https://fontsource.org):
+
+- noto-sans-georgian (version 5.3.2), license OFL-1.1
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian)
+- noto-serif-georgian (version 5.3.2), license OFL-1.1
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian)
+- outfit (version 5.3.1), license OFL-1.1
+  Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+- playfair-display (version 5.3.1), license OFL-1.1
+  Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". PlayfairDisplay-Italic[wght].ttf: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".

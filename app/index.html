@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F1EDE3">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIMCO">
+<title>LIMCO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style id="lx-fonts">
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Noto Sans Georgian';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-sans-georgian-georgian-400-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:'Noto Sans Georgian';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/noto-sans-georgian-georgian-600-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:'Noto Sans Georgian';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-sans-georgian-georgian-700-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/playfair-display-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/playfair-display-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Noto Serif Georgian';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/noto-serif-georgian-georgian-500-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:'Noto Serif Georgian';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-serif-georgian-georgian-700-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+</style>
+<style id="lx-base">html,body{margin:0;min-height:100%;background:#F1EDE3}</style>
+</head>
+<body>
+<div id="lx-shell"></div>
+<noscript><p style="font:16px/1.5 system-ui,sans-serif;padding:32px;color:#16161A">LIMCO: ამ გვერდს JavaScript სჭირდება.</p></noscript>
+<script>
+/* LIMCO app shell 1.
+   This page is an empty shell. It holds no ride, no client and no key. The owner's phone gets a private link once; with it the shell
+   asks LIMCO's own script for the app page and for every answer, and keeps the link on that phone only. */
+(function () {
+  'use strict';
+  if (window.top !== window.self) return;                     // never inside somebody else's page
+
+  var PIN = 'ae8c7727ccb7b788321f468de994016f7ddf47c23dd89dbaa3625faeb74d643e';                                        // fingerprint of the one script address this shell may talk to
+  var BASE = 'https://script.google.com/macros/s/';
+  var HOLE = '"@@LIMCO_K@@"';                                 // the place in the page where the phone's own link goes
+  var S = { k: 'limcoapp:k', d: 'limcoapp:d', page: 'limcoapp:page', v: 'limcoapp:v', hint: 'limcoapp:hint' };
+  var mem = {}, K = '', U = '', cur = '', fresh = '', applied = false, busy = false, touched = false, t0 = Date.now(), lastCheck = 0, hiddenAt = 0;
+
+  /* ---------- what the phone keeps ---------- */
+  function get(n) { try { var v = localStorage.getItem(n); return v == null ? (mem[n] || '') : v; } catch (e) { return mem[n] || ''; } }
+  function set(n, v) { mem[n] = v; try { localStorage.setItem(n, v); return true; } catch (e) { return false; } }
+  function del(n) { delete mem[n]; try { localStorage.removeItem(n); } catch (e) { /* nothing was kept */ } }
+  function once(n, v) { try { if (sessionStorage.getItem(n) === v) return false; sessionStorage.setItem(n, v); return true; } catch (e) { return false; } }
+
+  /* ---------- the link ---------- */
+  function sha(text) {
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.reject(new Error('no crypto'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function shape(k, d) { return /^[A-Za-z0-9_-]{30,100}$/.test(k) && /^[A-Za-z0-9_-]{20,200}$/.test(d); }
+  function pinned(d) { return sha(BASE + d + '/exec').then(function (h) { return h === PIN; }, function () { return false; }); }
+  /** Takes a link from the mail (or only its part after #). Keeps it when it is whole and leads to LIMCO's own script. */
+  function take(text) {
+    var t = String(text || '').replace(/\s+/g, ''), i = t.indexOf('#');
+    if (i >= 0) t = t.slice(i + 1);
+    var k = (/(?:^|&)k=([^&#]*)/.exec(t) || [])[1] || '', d = (/(?:^|&)d=([^&#]*)/.exec(t) || [])[1] || '';
+    if (!shape(k, d)) return Promise.resolve(false);
+    return pinned(d).then(function (ok) { if (ok) { set(S.k, k); set(S.d, d); } return ok; });
+  }
+  /** Reads the kept link back. False when there is none, or when what is kept does not lead to LIMCO's script. */
+  function load() {
+    var k = get(S.k), d = get(S.d);
+    if (!k && !d) return Promise.resolve(false);
+    if (!shape(k, d)) { del(S.k); del(S.d); return Promise.resolve(false); }
+    return pinned(d).then(function (ok) { if (ok) { K = k; U = BASE + d + '/exec'; } else { del(S.k); del(S.d); } return ok; });
+  }
+
+  /* ---------- talking to the script ---------- */
+  function post(op, a) {
+    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+    return fetch(U, { method: 'POST', body: JSON.stringify({ app: 1, k: K, op: op, a: a || {} }), credentials: 'omit', redirect: 'follow', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (out) {
+        clearTimeout(timer);
+        if (!out || out.ok !== true) throw new Error((out && (out.msg || out.err)) || 'answer');
+        if (out.r && out.r.err === 'auth') gate('refused');
+        return out.r;
+      }, function (e) { clearTimeout(timer); throw e; });
+  }
+  /* The page was written for Google's own page-to-script bridge. Here the same three calls go over HTTPS instead. */
+  function bridge(ok, no) {
+    return {
+      withSuccessHandler: function (f) { return bridge(f, no); },
+      withFailureHandler: function (f) { return bridge(ok, f); },
+      appApi: function (k, op, a) { post(op, a).then(function (r) { if (ok) ok(r); }, function (e) { if (no) no(e); }); }
+    };
+  }
+  window.google = { script: { run: bridge(null, null) } };
+
+  /* ---------- the shell's own few screens ---------- */
+  var host = document.getElementById('lx-shell'), root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+  root.innerHTML = '<style>' +
+    ':host{all:initial;display:block}' +
+    '*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}' +
+    '.w{font-family:Outfit,"Noto Sans Georgian",system-ui,sans-serif;color:#16161A;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
+    '.cover{position:fixed;inset:0;z-index:2147483000;background:#F1EDE3;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom))}' +
+    '.cover>div{margin:auto 0;width:100%;max-width:360px}' +
+    '.mark{font-family:"Playfair Display","Noto Serif Georgian",Georgia,serif;font-weight:700;font-size:30px;letter-spacing:.17em;line-height:1;text-align:center;padding-left:.17em}' +
+    '.dash{width:30px;height:3px;border-radius:3px;background:#C4161C;margin:14px auto 0}' +
+    '.say{margin-top:20px;font-size:14px;line-height:1.5;color:#77726A;text-align:center}' +
+    'h1{font-family:"Playfair Display","Noto Serif Georgian",Georgia,serif;font-weight:700;font-size:21px;line-height:1.25;margin-top:34px}' +
+    'p{font-size:14.5px;line-height:1.5;color:#4B4740;margin-top:10px}' +
+    'label{display:block;font-size:13px;font-weight:600;margin-top:22px}' +
+    'textarea{display:block;width:100%;margin-top:7px;min-height:84px;resize:none;border:1px solid #D9D1BF;border-radius:14px;background:#FFFDF8;color:#16161A;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:12px 13px;word-break:break-all}' +
+    'textarea:focus-visible,button:focus-visible{outline:2px solid #16161A;outline-offset:3px}' +
+    '.btn{display:block;width:100%;margin-top:14px;border:0;border-radius:99px;background:#16161A;color:#FFFDF8;font:600 15.5px/1 Outfit,"Noto Sans Georgian",system-ui,sans-serif;padding:16px 18px;cursor:pointer}' +
+    '.btn:disabled{opacity:.55;cursor:default}' +
+    '.err{margin-top:12px;font-size:13.5px;line-height:1.45;color:#8E1216;background:#FBEDEC;border-radius:12px;padding:10px 13px;box-shadow:0 0 0 1px #F0C9C7}' +
+    '.bar{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;padding:10px 8px 10px 16px;background:#16161A;color:#F6EFE2;font-size:13px;line-height:1.4}' +
+    '.bar span{flex:1 1 auto;min-width:0}' +
+    '.bar .go{flex:none;border:0;border-radius:99px;background:#F6EFE2;color:#16161A;font:600 13.5px/1 Outfit,"Noto Sans Georgian",system-ui,sans-serif;padding:11px 15px;cursor:pointer}' +
+    '.bar .x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#F6EFE2;font:400 22px/1 system-ui,sans-serif;cursor:pointer}' +
+    '</style><div class="w"><div class="bar" id="bar" hidden><span id="barT"></span><button type="button" class="go" id="barGo" hidden>დაყენება</button><button type="button" class="x" id="barX" aria-label="დახურვა">×</button></div><div id="cover"></div></div>';
+  var $ = function (id) { return root.querySelector('#' + id); };
+  var HEAD = '<div class="mark">LIMCO</div><div class="dash"></div>';
+
+  function clear() { $('cover').innerHTML = ''; }
+  function splash(text) { $('cover').innerHTML = '<div class="cover"><div>' + HEAD + '<div class="say" role="status">' + text + '</div></div></div>'; }
+  function fail(again) {
+    $('cover').innerHTML = '<div class="cover"><div>' + HEAD + '<h1>აპი ვერ ჩაიტვირთა</h1><p>შეამოწმე ინტერნეტი და სცადე თავიდან.</p><button type="button" class="btn" id="again">თავიდან</button></div></div>';
+    $('again').onclick = again;
+  }
+  /** The screen that asks for the private link: first opening, a spoiled link, or a link the script no longer accepts. */
+  function gate(why) {
+    if ($('gate')) return;
+    $('cover').innerHTML = '<div class="cover" id="gate"><div>' + HEAD +
+      '<h1>' + (why === 'refused' ? 'ეს ბმული აღარ მუშაობს' : 'აპი პირადი ბმულით იხსნება') + '</h1>' +
+      '<p>' + (why === 'refused' ? 'ჩასვი ბოლო წერილის ბმული: „LIMCO აპი: ბმული Android-ისთვის“.' : 'ეს LIMCO-ს შიდა აპია. გახსენი ამ ტელეფონზე ბმული წერილიდან „LIMCO აპი: ბმული Android-ისთვის“, ან დააკოპირე ის ბმული და ჩასვი აქ.') + '</p>' +
+      '<label for="link">ბმული წერილიდან</label><textarea id="link" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' +
+      '<button type="button" class="btn" id="open">გახსნა</button>' +
+      '<div class="err" id="gateErr" role="alert"' + (why === 'bad' ? '' : ' hidden') + '>ეს ბმული არ გამოდგა. დააკოპირე ბმული წერილიდან მთლიანად, თავიდან ბოლომდე, და ჩასვი აქ.</div></div></div>';
+    $('open').onclick = function () {
+      var b = $('open'); b.disabled = true;
+      take($('link').value).then(function (ok) {
+        if (!ok) { b.disabled = false; $('gateErr').hidden = false; return; }
+        if (applied) { location.reload(); return; }             // the page on screen was opened with the old link
+        load().then(function (ready) { if (ready) { clear(); start(); } else { b.disabled = false; $('gateErr').hidden = false; } });
+      });
+    };
+  }
+
+  /* ---------- putting the app page on screen ---------- */
+  function apply(html) {
+    var bad = false, parts = String(html).split(HOLE), doc;
+    if (parts.length !== 2) return false;
+    try { doc = new DOMParser().parseFromString(parts.join(JSON.stringify(K)), 'text/html'); } catch (e) { return false; }
+    if (!doc || !doc.body || !doc.querySelector('script') || !doc.querySelector('style')) return false;
+    var onErr = function () { bad = true; };
+    window.addEventListener('error', onErr);
+    try {
+      Array.prototype.forEach.call(doc.querySelectorAll('style'), function (s) { var n = document.createElement('style'); n.textContent = s.textContent; document.head.appendChild(n); });
+      var theirs = doc.querySelector('meta[name="theme-color"]'), mine = document.querySelector('meta[name="theme-color"]');
+      if (theirs && mine && theirs.getAttribute('content')) mine.setAttribute('content', theirs.getAttribute('content'));
+      if (doc.title) document.title = doc.title;
+      if (doc.documentElement.getAttribute('lang')) document.documentElement.setAttribute('lang', doc.documentElement.getAttribute('lang'));
+      var scripts = Array.prototype.map.call(doc.querySelectorAll('script'), function (s) {
+        var o = { text: s.textContent, type: s.getAttribute('type') || '', src: s.getAttribute('src') || '' };
+        s.parentNode.removeChild(s); return o;
+      });
+      var base = document.getElementById('lx-base'); if (base) base.parentNode.removeChild(base);
+      while (doc.body.firstChild) document.body.appendChild(document.adoptNode(doc.body.firstChild));
+      scripts.forEach(function (s) {
+        if (s.src) return;                                      // the page carries its own code; nothing is fetched from elsewhere
+        var n = document.createElement('script'); if (s.type) n.type = s.type; n.textContent = s.text; document.body.appendChild(n);
+      });
+    } catch (e) { bad = true; }
+    window.removeEventListener('error', onErr);
+    applied = true;
+    return !bad;
+  }
+  /** A kept page that does not run is thrown away and fetched again, once. */
+  function broken() {
+    del(S.page); del(S.v);
+    if (once('limcoapp:again', '1')) { location.reload(); return; }
+    fail(function () { location.reload(); });
+  }
+  function start() {
+    if (busy || applied) return;
+    var html = get(S.page), v = get(S.v);
+    if (html && v) {
+      if (apply(html)) { cur = v; clear(); bar(); check(); } else broken();
+      return;
+    }
+    busy = true; splash('იტვირთება');
+    post('page', {}).then(function (r) {
+      busy = false;
+      if (r && r.err === 'auth') return;                        // the gate is already up
+      if (!r || !r.html || !r.v) throw new Error('page');
+      set(S.page, r.html); set(S.v, r.v); lastCheck = Date.now();
+      if (apply(r.html)) { cur = r.v; clear(); bar(); } else broken();
+    }).catch(function () { busy = false; if (!applied) fail(function () { clear(); start(); }); });
+  }
+  /** Asks whether the script has a newer page. The new one is kept and shown at the next quiet moment. */
+  function check() {
+    lastCheck = Date.now();
+    post('page', { have: get(S.v) }).then(function (r) {
+      if (!r || !r.html || !r.v || r.v === cur) return;
+      if (!set(S.page, r.html) || !set(S.v, r.v)) return;       // not kept: there is nothing to switch to
+      fresh = r.v;
+      if (!touched && Date.now() - t0 < 6000) swap();           // nobody has touched the old page yet
+    }).catch(function () { /* the next look will ask again */ });
+  }
+  function swap() { if (fresh && fresh !== cur && once('limcoapp:swap', fresh)) location.reload(); }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (n) { window.addEventListener(n, function () { touched = true; }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (!applied) return;
+    var sheet = document.getElementById('sheet'), away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if (fresh && away > 10 * 60000 && !(sheet && !sheet.hidden)) { swap(); return; }   // back after a long break, with no window open
+    if (Date.now() - lastCheck > 60 * 60000) check();
+  });
+
+  /* ---------- putting the app on the home screen ---------- */
+  var ask = null, justInstalled = false;
+  var standalone = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
+  function bar() {
+    var show = false, text = '', go = false;
+    if (!standalone && applied) {
+      if (justInstalled) { show = true; text = 'აპი დაყენდა. გახსენი მთავარი ეკრანიდან: ხატულა LIMCO.'; }
+      else if (get(S.hint) === '1') show = false;
+      else if (ask) { show = true; go = true; text = 'დააყენე აპი, რომ სრულ ეკრანზე გაიხსნას.'; }
+      else if (/Android/i.test(navigator.userAgent)) { show = true; text = 'სრულ ეკრანზე გასახსნელად: Chrome-ის მენიუ (სამი წერტილი), შემდეგ „Install app“ ან „Install and create shortcut“ და „Install“.'; }
+    }
+    $('bar').hidden = !show; $('barT').textContent = text; $('barGo').hidden = !go;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; bar(); });
+  window.addEventListener('appinstalled', function () { ask = null; justInstalled = true; bar(); });
+  $('barGo').onclick = function () {
+    if (!ask) return;
+    var e = ask; ask = null;
+    try { e.prompt(); if (e.userChoice) e.userChoice.then(function () { bar(); }, function () { bar(); }); } catch (x) { bar(); }
+  };
+  $('barX').onclick = function () { set(S.hint, '1'); bar(); };
+
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* the app works without it */ }); });
+
+  /* ---------- go ---------- */
+  var arrived = location.hash.length > 1 ? location.hash.slice(1) : '';
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the address stays as it is */ } }
+  (arrived ? take(arrived) : Promise.resolve(null)).then(function (took) {
+    return load().then(function (ready) {
+      if (ready) start();
+      else gate(took === false ? 'bad' : 'need');
+    });
+  });
+})();
+</script>
+</body>
+</html>

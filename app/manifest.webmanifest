@@ -1,0 +1,43 @@
+{
+  "name": "LIMCO",
+  "short_name": "LIMCO",
+  "description": "LIMCO-ს შიდა აპი",
+  "id": "/limco-assets/app/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1EDE3",
+  "theme_color": "#F1EDE3",
+  "lang": "ka",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://davitakharaishvili-hue.github.io/limco-assets/app/manifest.webmanifest"
+    }
+  ]
+}
